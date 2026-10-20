@@ -1,0 +1,6 @@
+# Caddy persistent data and certificates
+caddy_data/
+caddy_config/
+
+# Local environment secrets
+.env

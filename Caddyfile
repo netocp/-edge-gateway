@@ -1,0 +1,79 @@
+(portal_routes) {
+	# Trailing slash normalization for clean subpath handling
+	redir /jellyfin /jellyfin/ permanent
+	redir /sonarr /sonarr/ permanent
+	redir /anime /anime/ permanent
+	redir /sonarr-anime /sonarr-anime/ permanent
+	redir /radarr /radarr/ permanent
+	redir /prowlarr /prowlarr/ permanent
+	redir /bazarr /bazarr/ permanent
+	redir /bazarr-anime /bazarr-anime/ permanent
+	redir /qbit /qbit/ permanent
+	redir /qbittorrent /qbittorrent/ permanent
+
+	# Streaming & Media Server
+	handle_path /jellyfin* {
+		reverse_proxy jellyfin:8096
+	}
+
+	# Series Management
+	handle_path /sonarr* {
+		reverse_proxy sonarr:8989
+	}
+
+	# Dedicated Anime Series Management
+	handle_path /anime* {
+		reverse_proxy sonarr-anime:8989
+	}
+
+	handle_path /sonarr-anime* {
+		reverse_proxy sonarr-anime:8989
+	}
+
+	# Movie Management
+	handle_path /radarr* {
+		reverse_proxy radarr:7878
+	}
+
+	# Indexers Management
+	handle_path /prowlarr* {
+		reverse_proxy prowlarr:9696
+	}
+
+	# Subtitle Management
+	handle_path /bazarr* {
+		reverse_proxy bazarr:6767
+	}
+
+	# Dedicated Anime Subtitle Management
+	handle_path /bazarr-anime* {
+		reverse_proxy bazarr-anime:6767
+	}
+
+	# Torrent Web UI (Hosted on Gluetun VPN container)
+	handle_path /qbit* {
+		reverse_proxy gluetun:8080
+	}
+
+	handle_path /qbittorrent* {
+		reverse_proxy gluetun:8080
+	}
+
+	# Default fallback: Static Landing Dashboard
+	handle {
+		root * /usr/share/caddy
+		file_server
+	}
+}
+
+# Tailscale HTTPS Host Block (MagicDNS domain)
+# Automatic TLS certificates are obtained directly via local Tailscale socket
+{$TAILSCALE_DOMAIN:netocp-macbookpro11-4.tail5e7831.ts.net} {
+	import portal_routes
+}
+
+# Direct HTTP Listener (LAN IP, localhost, Tailscale IP)
+# Ensures web UI and dashboard are always reachable locally on port 80
+:80 {
+	import portal_routes
+}
