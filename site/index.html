@@ -714,7 +714,7 @@
                     <p class="app-desc">Free Software Media System. Direct streams movies, anime braindances, and audio transmissions.</p>
                     <div class="card-actions">
                         <a href="/jellyfin/" class="btn btn-primary">CONNECT</a>
-                        <a href="http://192.168.1.247:8096" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct LAN Port 8096">:8096</a>
+                        <a href="http://192.168.1.247:8096" data-port="8096" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct Port 8096">:8096</a>
                     </div>
                 </div>
             </div>
@@ -738,7 +738,7 @@
                     <p class="app-desc">Automated film acquisition agent. Monitors global feeds and dispatches grabber routines.</p>
                     <div class="card-actions">
                         <a href="/radarr/" class="btn btn-primary">CONNECT</a>
-                        <a href="http://192.168.1.247:7878" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct LAN Port 7878">:7878</a>
+                        <a href="http://192.168.1.247:7878" data-port="7878" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct Port 7878">:7878</a>
                     </div>
                 </div>
 
@@ -756,7 +756,7 @@
                     <p class="app-desc">Intelligent TV series tracker. Automates seasonal grabs, episode naming, and archive storage.</p>
                     <div class="card-actions">
                         <a href="/sonarr/" class="btn btn-primary">CONNECT</a>
-                        <a href="http://192.168.1.247:8989" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct LAN Port 8989">:8989</a>
+                        <a href="http://192.168.1.247:8989" data-port="8989" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct Port 8989">:8989</a>
                     </div>
                 </div>
 
@@ -774,7 +774,7 @@
                     <p class="app-desc">Independent anime instance with release group priority, absolute numbering, and dual-audio filters.</p>
                     <div class="card-actions">
                         <a href="/anime/" class="btn btn-action-red">CONNECT</a>
-                        <a href="http://192.168.1.247:8990" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct LAN Port 8990">:8990</a>
+                        <a href="http://192.168.1.247:8990" data-port="8990" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct Port 8990">:8990</a>
                     </div>
                 </div>
             </div>
@@ -798,7 +798,7 @@
                     <p class="app-desc">Unified indexer proxy. Manages BitTorrent & Usenet trackers across all connected librarians.</p>
                     <div class="card-actions">
                         <a href="/prowlarr/" class="btn btn-primary">CONNECT</a>
-                        <a href="http://192.168.1.247:9696" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct LAN Port 9696">:9696</a>
+                        <a href="http://192.168.1.247:9696" data-port="9696" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct Port 9696">:9696</a>
                     </div>
                 </div>
 
@@ -816,7 +816,7 @@
                     <p class="app-desc">Automated subtitle downloader for movies and TV series synced with OpenSubtitles.</p>
                     <div class="card-actions">
                         <a href="/bazarr/" class="btn btn-primary">CONNECT</a>
-                        <a href="http://192.168.1.247:6767" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct LAN Port 6767">:6767</a>
+                        <a href="http://192.168.1.247:6767" data-port="6767" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct Port 6767">:6767</a>
                     </div>
                 </div>
 
@@ -834,7 +834,7 @@
                     <p class="app-desc">Specialized subtitle extraction & downloader configured for anime releases and custom ASS/SRT formats.</p>
                     <div class="card-actions">
                         <a href="/bazarr-anime/" class="btn btn-action-red">CONNECT</a>
-                        <a href="http://192.168.1.247:6768" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct LAN Port 6768">:6768</a>
+                        <a href="http://192.168.1.247:6768" data-port="6768" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct Port 6768">:6768</a>
                     </div>
                 </div>
             </div>
@@ -858,7 +858,7 @@
                     <p class="app-desc">High-speed BitTorrent engine with 100% network traffic contained within Gluetun NordVPN tunnel.</p>
                     <div class="card-actions">
                         <a href="/qbit/" class="btn btn-primary">CONNECT</a>
-                        <a href="http://192.168.1.247:8080" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct LAN Port 8080">:8080</a>
+                        <a href="http://192.168.1.247:8080" data-port="8080" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct Port 8080">:8080</a>
                     </div>
                 </div>
             </div>
@@ -935,6 +935,16 @@
                 }
             });
         }
+
+        // Dynamically point secondary port buttons to the current host (Tailscale domain or LAN IP)
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentHost = window.location.hostname;
+            document.querySelectorAll('a[data-port]').forEach(el => {
+                const port = el.getAttribute('data-port');
+                el.href = `http://${currentHost}:${port}`;
+                el.title = `Direct Port ${port} (${currentHost}:${port})`;
+            });
+        });
     </script>
 </body>
 </html>

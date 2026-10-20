@@ -11,52 +11,142 @@
 	redir /qbit /qbit/ permanent
 	redir /qbittorrent /qbittorrent/ permanent
 
-	# Streaming & Media Server
+	# ----------------------------------------------------
+	# Referer-based asset & API dispatching for subpath apps
+	# Captures root-relative requests (/Content, /api, etc.)
+	# made by apps without UrlBase configured
+	# ----------------------------------------------------
+	@radarr_ref {
+		header_regexp Referer .*/radarr.*
+		path /Content/* /api/* /favicon.ico /login* /initialize*
+	}
+	handle @radarr_ref {
+		reverse_proxy radarr:7878 {
+			header_down Location "^(https?://[^/]+)?/(.*)" "/radarr/$2"
+		}
+	}
+
+	@sonarr_ref {
+		header_regexp Referer .*/sonarr/.*
+		path /Content/* /api/* /favicon.ico /login* /initialize*
+	}
+	handle @sonarr_ref {
+		reverse_proxy sonarr:8989 {
+			header_down Location "^(https?://[^/]+)?/(.*)" "/sonarr/$2"
+		}
+	}
+
+	@anime_ref {
+		header_regexp Referer .*/(anime|sonarr-anime)/.*
+		path /Content/* /api/* /favicon.ico /login* /initialize*
+	}
+	handle @anime_ref {
+		reverse_proxy sonarr-anime:8989 {
+			header_down Location "^(https?://[^/]+)?/(.*)" "/anime/$2"
+		}
+	}
+
+	@prowlarr_ref {
+		header_regexp Referer .*/prowlarr.*
+		path /Content/* /api/* /favicon.ico /login* /initialize*
+	}
+	handle @prowlarr_ref {
+		reverse_proxy prowlarr:9696 {
+			header_down Location "^(https?://[^/]+)?/(.*)" "/prowlarr/$2"
+		}
+	}
+
+	@bazarr_ref {
+		header_regexp Referer .*/bazarr/.*
+		path /assets/* /api/* /images/* /manifest.webmanifest /registerSW.js
+	}
+	handle @bazarr_ref {
+		reverse_proxy bazarr:6767 {
+			header_down Location "^(https?://[^/]+)?/(.*)" "/bazarr/$2"
+		}
+	}
+
+	@bazarr_anime_ref {
+		header_regexp Referer .*/bazarr-anime/.*
+		path /assets/* /api/* /images/* /manifest.webmanifest /registerSW.js
+	}
+	handle @bazarr_anime_ref {
+		reverse_proxy bazarr-anime:6767 {
+			header_down Location "^(https?://[^/]+)?/(.*)" "/bazarr-anime/$2"
+		}
+	}
+
+	@qbit_ref {
+		header_regexp Referer .*/(qbit|qbittorrent).*
+		path /css/* /scripts/* /images/* /api/*
+	}
+	handle @qbit_ref {
+		reverse_proxy gluetun:8080 {
+			header_down Location "^(https?://[^/]+)?/(.*)" "/qbit/$2"
+		}
+	}
+
+	# ----------------------------------------------------
+	# Primary Subpath Entry Handlers (with Location rewriting)
+	# ----------------------------------------------------
 	handle_path /jellyfin* {
-		reverse_proxy jellyfin:8096
+		reverse_proxy jellyfin:8096 {
+			header_down Location "^(https?://[^/]+)?/(.*)" "/jellyfin/$2"
+		}
 	}
 
-	# Series Management
+	handle_path /radarr* {
+		reverse_proxy radarr:7878 {
+			header_down Location "^(https?://[^/]+)?/(.*)" "/radarr/$2"
+		}
+	}
+
 	handle_path /sonarr* {
-		reverse_proxy sonarr:8989
+		reverse_proxy sonarr:8989 {
+			header_down Location "^(https?://[^/]+)?/(.*)" "/sonarr/$2"
+		}
 	}
 
-	# Dedicated Anime Series Management
 	handle_path /anime* {
-		reverse_proxy sonarr-anime:8989
+		reverse_proxy sonarr-anime:8989 {
+			header_down Location "^(https?://[^/]+)?/(.*)" "/anime/$2"
+		}
 	}
 
 	handle_path /sonarr-anime* {
-		reverse_proxy sonarr-anime:8989
+		reverse_proxy sonarr-anime:8989 {
+			header_down Location "^(https?://[^/]+)?/(.*)" "/sonarr-anime/$2"
+		}
 	}
 
-	# Movie Management
-	handle_path /radarr* {
-		reverse_proxy radarr:7878
-	}
-
-	# Indexers Management
 	handle_path /prowlarr* {
-		reverse_proxy prowlarr:9696
+		reverse_proxy prowlarr:9696 {
+			header_down Location "^(https?://[^/]+)?/(.*)" "/prowlarr/$2"
+		}
 	}
 
-	# Subtitle Management
 	handle_path /bazarr* {
-		reverse_proxy bazarr:6767
+		reverse_proxy bazarr:6767 {
+			header_down Location "^(https?://[^/]+)?/(.*)" "/bazarr/$2"
+		}
 	}
 
-	# Dedicated Anime Subtitle Management
 	handle_path /bazarr-anime* {
-		reverse_proxy bazarr-anime:6767
+		reverse_proxy bazarr-anime:6767 {
+			header_down Location "^(https?://[^/]+)?/(.*)" "/bazarr-anime/$2"
+		}
 	}
 
-	# Torrent Web UI (Hosted on Gluetun VPN container)
 	handle_path /qbit* {
-		reverse_proxy gluetun:8080
+		reverse_proxy gluetun:8080 {
+			header_down Location "^(https?://[^/]+)?/(.*)" "/qbit/$2"
+		}
 	}
 
 	handle_path /qbittorrent* {
-		reverse_proxy gluetun:8080
+		reverse_proxy gluetun:8080 {
+			header_down Location "^(https?://[^/]+)?/(.*)" "/qbittorrent/$2"
+		}
 	}
 
 	# Default fallback: Static Landing Dashboard
@@ -67,7 +157,6 @@
 }
 
 # Tailscale HTTPS Host Block (MagicDNS domain)
-# Automatic TLS certificates are obtained directly via local Tailscale socket
 {$TAILSCALE_DOMAIN:netocp-macbookpro11-4.tail5e7831.ts.net} {
 	tls {
 		get_certificate tailscale
@@ -76,7 +165,6 @@
 }
 
 # Direct HTTP Listener (LAN IP, localhost, Tailscale IP)
-# Ensures web UI and dashboard are always reachable locally on port 80
 :80 {
 	import portal_routes
 }
