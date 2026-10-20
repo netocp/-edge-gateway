@@ -69,6 +69,9 @@
 # Tailscale HTTPS Host Block (MagicDNS domain)
 # Automatic TLS certificates are obtained directly via local Tailscale socket
 {$TAILSCALE_DOMAIN:netocp-macbookpro11-4.tail5e7831.ts.net} {
+	tls {
+		get_certificate tailscale
+	}
 	import portal_routes
 }
 
