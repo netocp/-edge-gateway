@@ -3,24 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edge Gateway | Media Server Portal</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236366f1'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>">
+    <title>EDGE // GATEWAY - Night City Ingress</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23F3E600'><polygon points='12,2 2,7 12,12 22,7'/><polygon points='2,17 12,22 22,17 12,12'/><polygon points='2,12 12,17 22,12'/></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-base: #090d16;
-            --bg-card: rgba(17, 24, 39, 0.75);
-            --bg-card-hover: rgba(30, 41, 59, 0.85);
-            --border-color: rgba(255, 255, 255, 0.08);
-            --border-hover: rgba(99, 102, 241, 0.4);
-            --text-main: #f3f4f6;
-            --text-muted: #94a3b8;
-            --text-dim: #64748b;
-            --accent-primary: #6366f1;
-            --accent-glow: rgba(99, 102, 241, 0.25);
-            --radius-lg: 16px;
-            --radius-md: 10px;
-            --radius-sm: 6px;
-            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            /* Official Cyberpunk 2077 Palette */
+            --cp-yellow: #F3E600;
+            --cp-yellow-glow: rgba(243, 230, 0, 0.45);
+            --cp-red: #C5003C;
+            --cp-red-dark: #880425;
+            --cp-red-glow: rgba(197, 0, 60, 0.5);
+            --cp-cyan: #55EAD4;
+            --cp-cyan-title: #54C1E6;
+            --cp-cyan-glow: rgba(85, 234, 212, 0.45);
+            --cp-black: #000000;
+            --cp-black-pitch: #00060E;
+            --cp-card-bg: rgba(7, 10, 18, 0.88);
+            --cp-card-hover: rgba(13, 19, 33, 0.95);
+            
+            /* Text & UI */
+            --text-main: #FFFFFF;
+            --text-muted: #B3C2C8;
+            --text-dim: #5E717D;
+            --border-subtle: rgba(85, 234, 212, 0.15);
+            --border-bright: var(--cp-yellow);
+            --font-display: 'Rajdhani', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-mono: 'Share Tech Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+            --transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
         }
 
         * {
@@ -29,34 +41,70 @@
             padding: 0;
         }
 
+        /* Scanline Overlay & Cyberpunk Grid Background */
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-base);
+            font-family: var(--font-display);
+            background-color: var(--cp-black-pitch);
             background-image: 
-                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.1) 0px, transparent 50%);
+                linear-gradient(rgba(85, 234, 212, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(85, 234, 212, 0.03) 1px, transparent 1px),
+                radial-gradient(ellipse at 15% 0%, rgba(243, 230, 0, 0.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 85% 100%, rgba(197, 0, 60, 0.12) 0%, transparent 60%);
+            background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%;
             background-attachment: fixed;
             color: var(--text-main);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            line-height: 1.5;
+            line-height: 1.4;
             -webkit-font-smoothing: antialiased;
+            position: relative;
+        }
+
+        /* Subtle Retro Scanlines */
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+            background-size: 100% 4px;
+            z-index: 999;
+            pointer-events: none;
+            opacity: 0.6;
         }
 
         .container {
-            max-width: 1200px;
+            max-width: 1280px;
             margin: 0 auto;
             padding: 2.5rem 1.5rem;
             width: 100%;
+            position: relative;
+            z-index: 1;
         }
 
-        /* Header */
+        /* Header HUD */
         header {
-            margin-bottom: 2.5rem;
+            margin-bottom: 2.75rem;
             display: flex;
             flex-direction: column;
-            gap: 1.5rem;
+            gap: 1.75rem;
+            border-bottom: 2px solid var(--cp-yellow);
+            padding-bottom: 1.75rem;
+            position: relative;
+        }
+
+        header::after {
+            content: "SYS_VER::2077.4.2 // INGRESS_LAYER";
+            position: absolute;
+            bottom: -0.65rem;
+            right: 0;
+            background: var(--cp-black-pitch);
+            padding: 0 0.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--cp-yellow);
+            letter-spacing: 0.1em;
         }
 
         .header-top {
@@ -64,71 +112,114 @@
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 1rem;
+            gap: 1.25rem;
         }
 
         .logo-area {
             display: flex;
             align-items: center;
-            gap: 0.85rem;
+            gap: 1.1rem;
         }
 
+        /* Chamfered Cyberpunk Logo Icon */
         .logo-icon {
-            width: 44px;
-            height: 44px;
-            background: linear-gradient(135deg, #6366f1, #8b5cf6);
-            border-radius: var(--radius-md);
+            width: 50px;
+            height: 50px;
+            background: var(--cp-yellow);
+            clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 16px var(--accent-glow);
+            box-shadow: 0 0 20px var(--cp-yellow-glow);
+            transition: var(--transition);
+        }
+
+        .logo-icon:hover {
+            transform: scale(1.05);
+            background: var(--cp-cyan);
+            box-shadow: 0 0 25px var(--cp-cyan-glow);
         }
 
         .logo-icon svg {
-            width: 26px;
-            height: 26px;
-            fill: #ffffff;
+            width: 28px;
+            height: 28px;
+            fill: #000000;
         }
 
         .brand h1 {
-            font-size: 1.6rem;
+            font-size: 2rem;
             font-weight: 700;
-            letter-spacing: -0.025em;
-            background: linear-gradient(to right, #ffffff, #cbd5e1);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--cp-yellow);
+            text-shadow: 0 0 10px rgba(243, 230, 0, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .brand h1 span {
+            color: var(--cp-cyan);
+            text-shadow: 0 0 10px rgba(85, 234, 212, 0.4);
         }
 
         .brand p {
-            font-size: 0.875rem;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
             color: var(--text-muted);
+            letter-spacing: 0.05em;
         }
 
         .system-badges {
             display: flex;
             flex-wrap: wrap;
-            gap: 0.5rem;
+            gap: 0.65rem;
         }
 
+        /* Cyberpunk HUD Badges */
         .badge {
             display: inline-flex;
             align-items: center;
-            gap: 0.4rem;
-            background: rgba(30, 41, 59, 0.6);
-            border: 1px solid var(--border-color);
-            padding: 0.35rem 0.75rem;
-            border-radius: 9999px;
-            font-size: 0.775rem;
-            color: var(--text-muted);
+            gap: 0.5rem;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid var(--border-subtle);
+            border-left: 3px solid var(--cp-cyan);
+            padding: 0.4rem 0.85rem;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--cp-cyan);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
             backdrop-filter: blur(8px);
+        }
+
+        .badge-red {
+            border-left-color: var(--cp-red);
+            color: #FF4D79;
+        }
+
+        .badge-yellow {
+            border-left-color: var(--cp-yellow);
+            color: var(--cp-yellow);
         }
 
         .badge-dot {
             width: 7px;
             height: 7px;
-            border-radius: 50%;
-            background-color: #22c55e;
-            box-shadow: 0 0 8px #22c55e;
+            background-color: var(--cp-cyan);
+            box-shadow: 0 0 8px var(--cp-cyan);
+            animation: pulse-dot 1.8s infinite alternate;
+        }
+
+        .badge-red .badge-dot {
+            background-color: var(--cp-red);
+            box-shadow: 0 0 8px var(--cp-red);
+        }
+
+        @keyframes pulse-dot {
+            from { opacity: 0.4; }
+            to { opacity: 1; transform: scale(1.15); }
         }
 
         /* Search & Filter Toolbar */
@@ -136,42 +227,50 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 1rem;
+            gap: 1.25rem;
             flex-wrap: wrap;
         }
 
         .search-box {
             position: relative;
             flex: 1;
-            max-width: 400px;
+            max-width: 420px;
         }
 
         .search-box input {
             width: 100%;
-            padding: 0.7rem 1rem 0.7rem 2.6rem;
-            border-radius: var(--radius-md);
-            background: rgba(17, 24, 39, 0.6);
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
+            padding: 0.75rem 1rem 0.75rem 2.8rem;
+            background: rgba(0, 6, 14, 0.85);
+            border: 1px solid var(--border-subtle);
+            border-left: 3px solid var(--cp-yellow);
+            color: var(--cp-yellow);
+            font-family: var(--font-mono);
             font-size: 0.9rem;
             outline: none;
-            backdrop-filter: blur(8px);
+            clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
             transition: var(--transition);
         }
 
+        .search-box input::placeholder {
+            color: var(--text-dim);
+            font-family: var(--font-mono);
+            letter-spacing: 0.05em;
+        }
+
         .search-box input:focus {
-            border-color: var(--accent-primary);
-            box-shadow: 0 0 0 3px var(--accent-glow);
+            border-color: var(--cp-yellow);
+            box-shadow: 0 0 15px var(--cp-yellow-glow);
+            background: rgba(10, 15, 25, 0.95);
         }
 
         .search-box svg {
             position: absolute;
-            left: 0.85rem;
+            left: 0.95rem;
             top: 50%;
             transform: translateY(-50%);
             width: 18px;
             height: 18px;
-            fill: var(--text-dim);
+            fill: var(--cp-yellow);
             pointer-events: none;
         }
 
@@ -181,96 +280,145 @@
             flex-wrap: wrap;
         }
 
+        /* Cyberpunk Button Style */
         .filter-btn {
-            background: rgba(30, 41, 59, 0.5);
-            border: 1px solid var(--border-color);
+            background: rgba(10, 14, 24, 0.7);
+            border: 1px solid rgba(85, 234, 212, 0.25);
             color: var(--text-muted);
-            padding: 0.4rem 0.85rem;
-            border-radius: var(--radius-sm);
+            padding: 0.45rem 1rem;
+            font-family: var(--font-mono);
             font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
             cursor: pointer;
+            clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
             transition: var(--transition);
         }
 
-        .filter-btn:hover, .filter-btn.active {
-            background: var(--accent-primary);
-            color: #ffffff;
-            border-color: var(--accent-primary);
+        .filter-btn:hover {
+            border-color: var(--cp-yellow);
+            color: var(--cp-yellow);
+            background: rgba(243, 230, 0, 0.08);
+            box-shadow: 0 0 12px rgba(243, 230, 0, 0.2);
         }
 
-        /* Sections */
+        .filter-btn.active {
+            background: var(--cp-yellow);
+            color: #000000;
+            border-color: var(--cp-yellow);
+            box-shadow: 0 0 15px var(--cp-yellow-glow);
+        }
+
+        /* Section Headers */
         .category-section {
-            margin-bottom: 2.25rem;
+            margin-bottom: 2.75rem;
         }
 
         .category-title {
-            font-size: 1.05rem;
-            font-weight: 600;
-            color: #e2e8f0;
-            margin-bottom: 1rem;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1.25rem;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.75rem;
         }
 
         .category-title::before {
-            content: "";
-            display: inline-block;
-            width: 4px;
-            height: 16px;
-            border-radius: 2px;
-            background: linear-gradient(to bottom, #6366f1, #a855f7);
+            content: "■";
+            color: var(--cp-yellow);
+            font-size: 0.9rem;
+            text-shadow: 0 0 8px var(--cp-yellow);
+        }
+
+        .category-title span {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--cp-cyan);
+            letter-spacing: 0.05em;
         }
 
         /* Services Grid */
         .services-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-            gap: 1.25rem;
+            grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+            gap: 1.35rem;
         }
 
+        /* Chamfered Cyberpunk Card */
         .card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-lg);
-            padding: 1.25rem;
-            backdrop-filter: blur(12px);
+            background: var(--cp-card-bg);
+            border: 1px solid var(--border-subtle);
+            border-top: 2px solid rgba(85, 234, 212, 0.4);
+            clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+            padding: 1.4rem;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             transition: var(--transition);
             position: relative;
-            overflow: hidden;
+            backdrop-filter: blur(14px);
+        }
+
+        /* Subtle Corner Cyberpunk Decal */
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 14px;
+            height: 14px;
+            background: var(--cp-yellow);
+            opacity: 0.4;
+            clip-path: polygon(100% 0, 0 0, 100% 100%);
+            transition: var(--transition);
         }
 
         .card:hover {
-            transform: translateY(-3px);
-            background: var(--bg-card-hover);
-            border-color: var(--border-hover);
-            box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.5);
+            transform: translateY(-4px);
+            background: var(--cp-card-hover);
+            border-color: var(--cp-cyan);
+            border-top-color: var(--cp-yellow);
+            box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.8), 0 0 16px rgba(85, 234, 212, 0.2);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+            background: var(--cp-yellow);
+            box-shadow: 0 0 8px var(--cp-yellow);
         }
 
         .card-top {
             display: flex;
             align-items: flex-start;
-            gap: 0.9rem;
-            margin-bottom: 0.75rem;
+            gap: 1rem;
+            margin-bottom: 0.85rem;
         }
 
+        /* App Icons with Cyberpunk Chamfer */
         .app-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: var(--radius-md);
+            width: 48px;
+            height: 48px;
+            clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            color: #ffffff;
+            color: #000000;
+            box-shadow: 0 0 12px rgba(0, 0, 0, 0.5);
+            transition: var(--transition);
+        }
+
+        .card:hover .app-icon {
+            transform: scale(1.06);
         }
 
         .app-icon svg {
-            width: 24px;
-            height: 24px;
+            width: 26px;
+            height: 26px;
             fill: currentColor;
         }
 
@@ -280,27 +428,31 @@
         }
 
         .app-meta h2 {
-            font-size: 1.05rem;
-            font-weight: 600;
-            color: #ffffff;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
         .app-tag {
+            font-family: var(--font-mono);
             font-size: 0.725rem;
-            color: var(--text-dim);
+            color: var(--cp-yellow);
             text-transform: uppercase;
-            letter-spacing: 0.05em;
-            font-weight: 600;
+            letter-spacing: 0.08em;
+            font-weight: 700;
+            display: block;
         }
 
         .app-desc {
-            font-size: 0.825rem;
+            font-size: 0.85rem;
             color: var(--text-muted);
-            margin-bottom: 1.25rem;
-            line-height: 1.4;
+            margin-bottom: 1.35rem;
+            line-height: 1.45;
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
@@ -310,7 +462,7 @@
         .card-actions {
             display: flex;
             align-items: center;
-            gap: 0.6rem;
+            gap: 0.75rem;
             margin-top: auto;
         }
 
@@ -319,126 +471,167 @@
             align-items: center;
             justify-content: center;
             gap: 0.4rem;
-            padding: 0.55rem 0.95rem;
-            border-radius: var(--radius-md);
-            font-size: 0.825rem;
-            font-weight: 500;
+            padding: 0.6rem 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            font-weight: 700;
             text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
             cursor: pointer;
+            clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
             transition: var(--transition);
         }
 
+        /* Iconic Cyberpunk Yellow Primary Button */
         .btn-primary {
-            background: rgba(99, 102, 241, 0.15);
-            color: #a5b4fc;
-            border: 1px solid rgba(99, 102, 241, 0.35);
+            background: var(--cp-yellow);
+            color: #000000;
+            border: none;
             flex: 1;
+            box-shadow: 0 0 10px rgba(243, 230, 0, 0.25);
         }
 
         .btn-primary:hover {
-            background: #6366f1;
-            color: #ffffff;
-            border-color: #6366f1;
-            box-shadow: 0 4px 12px var(--accent-glow);
+            background: #FFFFFF;
+            color: var(--cp-red);
+            box-shadow: 0 0 18px rgba(255, 255, 255, 0.6);
         }
 
+        /* Action/Alarm Red Alternative on Anime Cards */
+        .btn-action-red {
+            background: var(--cp-red);
+            color: #FFFFFF;
+            border: none;
+            flex: 1;
+            box-shadow: 0 0 10px var(--cp-red-glow);
+        }
+
+        .btn-action-red:hover {
+            background: var(--cp-yellow);
+            color: #000000;
+            box-shadow: 0 0 16px var(--cp-yellow-glow);
+        }
+
+        /* Cyan Port Fallback Button */
         .btn-secondary {
-            background: rgba(255, 255, 255, 0.04);
-            color: var(--text-dim);
-            border: 1px solid var(--border-color);
-            padding: 0.55rem 0.75rem;
+            background: rgba(0, 6, 14, 0.8);
+            color: var(--cp-cyan);
+            border: 1px solid var(--border-subtle);
+            padding: 0.6rem 0.85rem;
         }
 
         .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--text-muted);
-            border-color: rgba(255, 255, 255, 0.15);
+            background: var(--cp-cyan);
+            color: #000000;
+            border-color: var(--cp-cyan);
+            box-shadow: 0 0 12px var(--cp-cyan-glow);
         }
 
-        /* Specific Brand Icon Gradients */
-        .icon-jellyfin { background: linear-gradient(135deg, #9333ea, #c026d3); }
-        .icon-sonarr { background: linear-gradient(135deg, #0284c7, #38bdf8); }
-        .icon-anime { background: linear-gradient(135deg, #db2777, #f472b6); }
-        .icon-radarr { background: linear-gradient(135deg, #d97706, #fbbf24); }
-        .icon-prowlarr { background: linear-gradient(135deg, #dc2626, #f87171); }
-        .icon-bazarr { background: linear-gradient(135deg, #059669, #34d399); }
-        .icon-bazarr-anime { background: linear-gradient(135deg, #0d9488, #2dd4bf); }
-        .icon-qbit { background: linear-gradient(135deg, #2563eb, #60a5fa); }
+        /* Specific Cyberpunk Palette Assignments */
+        .icon-jellyfin { background: linear-gradient(135deg, #F3E600, #FEE801); color: #000000; }
+        .icon-radarr { background: linear-gradient(135deg, #F3E600, #C5003C); color: #000000; }
+        .icon-sonarr { background: linear-gradient(135deg, #55EAD4, #54C1E6); color: #000000; }
+        .icon-anime { background: linear-gradient(135deg, #C5003C, #880425); color: #FFFFFF; }
+        .icon-prowlarr { background: linear-gradient(135deg, #F3E600, #55EAD4); color: #000000; }
+        .icon-bazarr { background: linear-gradient(135deg, #55EAD4, #39C4B6); color: #000000; }
+        .icon-bazarr-anime { background: linear-gradient(135deg, #C5003C, #55EAD4); color: #FFFFFF; }
+        .icon-qbit { background: linear-gradient(135deg, #54C1E6, #2563EB); color: #000000; }
 
-        /* Information / Architecture Box */
+        /* Cyberpunk Terminal / Netrunner Data Deck */
         .info-card {
-            background: rgba(17, 24, 39, 0.5);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-lg);
-            padding: 1.5rem;
-            margin-top: 2rem;
-            backdrop-filter: blur(8px);
+            background: rgba(4, 7, 15, 0.95);
+            border: 1px solid rgba(243, 230, 0, 0.4);
+            border-top: 3px solid var(--cp-yellow);
+            clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+            padding: 1.75rem;
+            margin-top: 2.5rem;
+            backdrop-filter: blur(10px);
+            position: relative;
         }
 
         .info-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 0.75rem;
+            margin-bottom: 0.85rem;
+            border-bottom: 1px dashed var(--border-subtle);
+            padding-bottom: 0.75rem;
         }
 
         .info-header h3 {
-            font-size: 0.95rem;
-            font-weight: 600;
-            color: #cbd5e1;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--cp-yellow);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.6rem;
+        }
+
+        .info-header h3 svg {
+            fill: var(--cp-yellow);
         }
 
         .info-body {
-            font-size: 0.825rem;
-            color: var(--text-dim);
+            font-size: 0.875rem;
+            color: var(--text-muted);
             line-height: 1.6;
+            font-family: var(--font-mono);
         }
 
         .info-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1rem;
-            margin-top: 1rem;
-            padding-top: 1rem;
-            border-top: 1px solid var(--border-color);
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 1.25rem;
+            margin-top: 1.25rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--border-subtle);
         }
 
         .info-stat span {
             display: block;
+            font-family: var(--font-mono);
             font-size: 0.75rem;
-            color: var(--text-dim);
+            color: var(--cp-cyan);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
         }
 
         .info-stat code {
             display: inline-block;
-            margin-top: 0.25rem;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            background: rgba(0, 0, 0, 0.3);
-            padding: 0.2rem 0.5rem;
-            border-radius: var(--radius-sm);
-            color: #a5b4fc;
-            font-size: 0.8rem;
+            margin-top: 0.35rem;
+            font-family: var(--font-mono);
+            background: #000000;
+            border: 1px solid rgba(85, 234, 212, 0.2);
+            padding: 0.25rem 0.6rem;
+            color: var(--cp-yellow);
+            font-size: 0.825rem;
+            letter-spacing: 0.03em;
         }
 
         footer {
-            margin-top: auto;
-            border-top: 1px solid var(--border-color);
-            padding: 1.5rem 0;
+            margin-top: 3.5rem;
+            border-top: 1px solid rgba(243, 230, 0, 0.2);
+            padding: 2rem 0;
             text-align: center;
-            font-size: 0.8rem;
+            font-family: var(--font-mono);
+            font-size: 0.825rem;
             color: var(--text-dim);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
         }
 
         footer a {
-            color: var(--accent-primary);
+            color: var(--cp-yellow);
             text-decoration: none;
+            transition: var(--transition);
         }
 
         footer a:hover {
-            text-decoration: underline;
+            color: var(--cp-cyan);
+            text-shadow: 0 0 8px var(--cp-cyan-glow);
         }
 
         @media (max-width: 640px) {
@@ -452,12 +645,15 @@
             .search-box {
                 max-width: 100%;
             }
+            .brand h1 {
+                font-size: 1.6rem;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <!-- Header -->
+        <!-- Cyberpunk HUD Header -->
         <header>
             <div class="header-top">
                 <div class="logo-area">
@@ -465,21 +661,21 @@
                         <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
                     </div>
                     <div class="brand">
-                        <h1>Edge Gateway</h1>
-                        <p>Reverse Proxy & Media Services Portal</p>
+                        <h1>EDGE <span>//</span> GATEWAY</h1>
+                        <p>NIGHT CITY INGRESS &bull; REVERSE PROXY LAYER</p>
                     </div>
                 </div>
                 <div class="system-badges">
-                    <div class="badge">
+                    <div class="badge badge-yellow">
                         <div class="badge-dot"></div>
-                        <span>Caddy v2 Ingress</span>
+                        <span>[SYS_ONLINE] CADDY_V2</span>
                     </div>
                     <div class="badge">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
-                        <span>Tailscale HTTPS</span>
+                        <span>[NET] TAILSCALE_HTTPS</span>
                     </div>
-                    <div class="badge">
-                        <span>Host: 192.168.1.247</span>
+                    <div class="badge badge-red">
+                        <span>[HOST] 192.168.1.247</span>
                     </div>
                 </div>
             </div>
@@ -488,21 +684,21 @@
             <div class="toolbar">
                 <div class="search-box">
                     <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-                    <input type="text" id="searchInput" placeholder="Search portals & services..." onkeyup="filterServices()">
+                    <input type="text" id="searchInput" placeholder="SEARCH PORTALS // EXEC QUERY..." onkeyup="filterServices()">
                 </div>
                 <div class="filter-tags">
-                    <button class="filter-btn active" onclick="setCategory('all', this)">All</button>
-                    <button class="filter-btn" onclick="setCategory('streaming', this)">Streaming</button>
-                    <button class="filter-btn" onclick="setCategory('automation', this)">Automation</button>
-                    <button class="filter-btn" onclick="setCategory('subtitles', this)">Index & Subs</button>
-                    <button class="filter-btn" onclick="setCategory('downloads', this)">Downloads</button>
+                    <button class="filter-btn active" onclick="setCategory('all', this)">ALL_NODES</button>
+                    <button class="filter-btn" onclick="setCategory('streaming', this)">STREAMING</button>
+                    <button class="filter-btn" onclick="setCategory('automation', this)">AUTOMATION</button>
+                    <button class="filter-btn" onclick="setCategory('subtitles', this)">INDEX_SUBS</button>
+                    <button class="filter-btn" onclick="setCategory('downloads', this)">VPN_DL</button>
                 </div>
             </div>
         </header>
 
         <!-- Streaming Services -->
         <section class="category-section" data-cat="streaming">
-            <h2 class="category-title">Streaming & Playback</h2>
+            <h2 class="category-title">STREAMING & CINEMA <span>// 01_OPTICAL_NET</span></h2>
             <div class="services-grid">
                 <!-- Jellyfin -->
                 <div class="card" data-title="jellyfin movies series anime streaming">
@@ -512,12 +708,12 @@
                         </div>
                         <div class="app-meta">
                             <h2>Jellyfin</h2>
-                            <span class="app-tag">Media Server</span>
+                            <span class="app-tag">// MEDIA_CORE</span>
                         </div>
                     </div>
-                    <p class="app-desc">Free Software Media System. Direct streams your movies, anime, TV shows, and music collection.</p>
+                    <p class="app-desc">Free Software Media System. Direct streams movies, anime braindances, and audio transmissions.</p>
                     <div class="card-actions">
-                        <a href="/jellyfin/" class="btn btn-primary">Open Portal</a>
+                        <a href="/jellyfin/" class="btn btn-primary">CONNECT</a>
                         <a href="http://192.168.1.247:8096" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct LAN Port 8096">:8096</a>
                     </div>
                 </div>
@@ -526,7 +722,7 @@
 
         <!-- Automation & Librarians -->
         <section class="category-section" data-cat="automation">
-            <h2 class="category-title">Media Automation & Librarians</h2>
+            <h2 class="category-title">AUTOMATION & CATALOGING <span>// 02_NET_AGENTS</span></h2>
             <div class="services-grid">
                 <!-- Radarr -->
                 <div class="card" data-title="radarr movies automated download collection">
@@ -536,12 +732,12 @@
                         </div>
                         <div class="app-meta">
                             <h2>Radarr</h2>
-                            <span class="app-tag">Movie Manager</span>
+                            <span class="app-tag">// CINEMA_RADAR</span>
                         </div>
                     </div>
-                    <p class="app-desc">Movie collection manager. Automates movie discovery, monitoring, and grabber dispatching.</p>
+                    <p class="app-desc">Automated film acquisition agent. Monitors global feeds and dispatches grabber routines.</p>
                     <div class="card-actions">
-                        <a href="/radarr/" class="btn btn-primary">Open Portal</a>
+                        <a href="/radarr/" class="btn btn-primary">CONNECT</a>
                         <a href="http://192.168.1.247:7878" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct LAN Port 7878">:7878</a>
                     </div>
                 </div>
@@ -554,12 +750,12 @@
                         </div>
                         <div class="app-meta">
                             <h2>Sonarr</h2>
-                            <span class="app-tag">TV Series</span>
+                            <span class="app-tag">// EPISODE_TRACKER</span>
                         </div>
                     </div>
-                    <p class="app-desc">Smart TV show management tool. Automatically organizes episodes and monitors RSS feeds.</p>
+                    <p class="app-desc">Intelligent TV series tracker. Automates seasonal grabs, episode naming, and archive storage.</p>
                     <div class="card-actions">
-                        <a href="/sonarr/" class="btn btn-primary">Open Portal</a>
+                        <a href="/sonarr/" class="btn btn-primary">CONNECT</a>
                         <a href="http://192.168.1.247:8989" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct LAN Port 8989">:8989</a>
                     </div>
                 </div>
@@ -571,13 +767,13 @@
                             <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
                         </div>
                         <div class="app-meta">
-                            <h2>Sonarr (Anime)</h2>
-                            <span class="app-tag">Anime Dedicated</span>
+                            <h2>Sonarr Anime</h2>
+                            <span class="app-tag">// DEDICATED_ANIME</span>
                         </div>
                     </div>
-                    <p class="app-desc">Dedicated Sonarr instance with custom anime release profiles, tags, and standard absolute numbering.</p>
+                    <p class="app-desc">Independent anime instance with release group priority, absolute numbering, and dual-audio filters.</p>
                     <div class="card-actions">
-                        <a href="/anime/" class="btn btn-primary">Open Portal</a>
+                        <a href="/anime/" class="btn btn-action-red">CONNECT</a>
                         <a href="http://192.168.1.247:8990" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct LAN Port 8990">:8990</a>
                     </div>
                 </div>
@@ -586,7 +782,7 @@
 
         <!-- Indexers & Subtitles -->
         <section class="category-section" data-cat="subtitles">
-            <h2 class="category-title">Indexers & Subtitles</h2>
+            <h2 class="category-title">INDEXERS & SUBTITLES <span>// 03_TORZNAB_PROXY</span></h2>
             <div class="services-grid">
                 <!-- Prowlarr -->
                 <div class="card" data-title="prowlarr indexers usenet torrent sync torznab">
@@ -596,12 +792,12 @@
                         </div>
                         <div class="app-meta">
                             <h2>Prowlarr</h2>
-                            <span class="app-tag">Indexer Manager</span>
+                            <span class="app-tag">// INDEX_MATRIX</span>
                         </div>
                     </div>
-                    <p class="app-desc">Centralized indexer manager. Integrates seamlessly with Radarr, Sonarr, and download clients.</p>
+                    <p class="app-desc">Unified indexer proxy. Manages BitTorrent & Usenet trackers across all connected librarians.</p>
                     <div class="card-actions">
-                        <a href="/prowlarr/" class="btn btn-primary">Open Portal</a>
+                        <a href="/prowlarr/" class="btn btn-primary">CONNECT</a>
                         <a href="http://192.168.1.247:9696" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct LAN Port 9696">:9696</a>
                     </div>
                 </div>
@@ -614,12 +810,12 @@
                         </div>
                         <div class="app-meta">
                             <h2>Bazarr</h2>
-                            <span class="app-tag">Subtitles</span>
+                            <span class="app-tag">// SUB_HARVESTER</span>
                         </div>
                     </div>
-                    <p class="app-desc">Automated subtitle downloader for movies and TV shows from OpenSubtitles and other providers.</p>
+                    <p class="app-desc">Automated subtitle downloader for movies and TV series synced with OpenSubtitles.</p>
                     <div class="card-actions">
-                        <a href="/bazarr/" class="btn btn-primary">Open Portal</a>
+                        <a href="/bazarr/" class="btn btn-primary">CONNECT</a>
                         <a href="http://192.168.1.247:6767" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct LAN Port 6767">:6767</a>
                     </div>
                 </div>
@@ -631,13 +827,13 @@
                             <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-9 3h2v2h-2V7zm0 4h2v2h-2v-2zm-4-4h2v2H7V7zm0 4h2v2H7v-2zm10 6H7v-2h10v2zm0-4h-2v-2h2v2zm0-4h-2V7h2v2z"/></svg>
                         </div>
                         <div class="app-meta">
-                            <h2>Bazarr (Anime)</h2>
-                            <span class="app-tag">Anime Subtitles</span>
+                            <h2>Bazarr Anime</h2>
+                            <span class="app-tag">// ANIME_SUBS</span>
                         </div>
                     </div>
-                    <p class="app-desc">Dedicated subtitle fetcher tailored specifically for anime tracks and dual-audio matching.</p>
+                    <p class="app-desc">Specialized subtitle extraction & downloader configured for anime releases and custom ASS/SRT formats.</p>
                     <div class="card-actions">
-                        <a href="/bazarr-anime/" class="btn btn-primary">Open Portal</a>
+                        <a href="/bazarr-anime/" class="btn btn-action-red">CONNECT</a>
                         <a href="http://192.168.1.247:6768" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct LAN Port 6768">:6768</a>
                     </div>
                 </div>
@@ -646,7 +842,7 @@
 
         <!-- Download Client & VPN -->
         <section class="category-section" data-cat="downloads">
-            <h2 class="category-title">Download Client & VPN Protected Ingress</h2>
+            <h2 class="category-title">DOWNLOAD CLIENT // VPN TUNNEL <span>// 04_SEC_TUNNEL</span></h2>
             <div class="services-grid">
                 <!-- qBittorrent via Gluetun -->
                 <div class="card" data-title="qbittorrent torrent gluetun vpn nordvpn client">
@@ -656,52 +852,52 @@
                         </div>
                         <div class="app-meta">
                             <h2>qBittorrent</h2>
-                            <span class="app-tag">VPN Protected</span>
+                            <span class="app-tag">// VPN_ENCRYPTED</span>
                         </div>
                     </div>
-                    <p class="app-desc">BitTorrent client with 100% of network traffic routed through Gluetun NordVPN tunnel.</p>
+                    <p class="app-desc">High-speed BitTorrent engine with 100% network traffic contained within Gluetun NordVPN tunnel.</p>
                     <div class="card-actions">
-                        <a href="/qbit/" class="btn btn-primary">Open Portal</a>
+                        <a href="/qbit/" class="btn btn-primary">CONNECT</a>
                         <a href="http://192.168.1.247:8080" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct LAN Port 8080">:8080</a>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Gateway Info Card -->
+        <!-- Netrunner Cyberdeck Terminal Box -->
         <div class="info-card">
             <div class="info-header">
                 <h3>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="#6366f1"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
-                    Gateway Ingress & MagicDNS Information
+                    <svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V8h16v10z"/></svg>
+                    CYBERDECK // TELEMETRY & ROUTING MATRIX
                 </h3>
             </div>
             <p class="info-body">
-                This gateway provides reverse proxy access through Caddy, isolating host services and routing Tailscale requests securely. All ingress routes preserve subpaths or route to container backends directly.
+                INGRESS NODE ACTIVE. CADDY LAYER TERMINATES TAILSCALE MAGICDNS HTTPS AUTOMATICALLY VIA LOCAL DAEMON SOCKET. ISOLATED FROM CORE APPLICATION STORAGE WITH ZERO PRIVILEGE LEAK.
             </p>
             <div class="info-grid">
                 <div class="info-stat">
-                    <span>Tailscale MagicDNS URL</span>
+                    <span>MAGICDNS_FQDN</span>
                     <code>https://netocp-macbookpro11-4.tail5e7831.ts.net</code>
                 </div>
                 <div class="info-stat">
-                    <span>Local LAN Ingress</span>
+                    <span>HOST_LAN_INTERFACE</span>
                     <code>http://192.168.1.247:80</code>
                 </div>
                 <div class="info-stat">
-                    <span>Active Gateway Network</span>
-                    <code>proxy-net &amp; media-net</code>
+                    <span>ACTIVE_NETWORKS</span>
+                    <code>proxy-net &bull; media-net</code>
                 </div>
                 <div class="info-stat">
-                    <span>SSL Certificate Source</span>
-                    <code>Tailscale Daemon Socket (/var/run/tailscale)</code>
+                    <span>SECURITY_ENCLAVE</span>
+                    <code>TAILSCALE_SOCKET_V1 // ACME_OK</code>
                 </div>
             </div>
         </div>
 
         <!-- Footer -->
         <footer>
-            <p>Managed by Edge Gateway &bull; Powered by <a href="https://caddyserver.com" target="_blank" rel="noopener">Caddy v2</a></p>
+            <p>NIGHT CITY INGRESS &bull; RUNNING ON <a href="https://caddyserver.com" target="_blank" rel="noopener">CADDY V2</a> &bull; SECURED BY TAILSCALE</p>
         </footer>
     </div>
 
@@ -720,7 +916,6 @@
                 }
             });
 
-            // Hide empty category sections
             document.querySelectorAll('.category-section').forEach(sec => {
                 const visibleCards = sec.querySelectorAll('.card[style*="display: flex"], .card:not([style*="display: none"])');
                 sec.style.display = visibleCards.length > 0 ? 'block' : 'none';
