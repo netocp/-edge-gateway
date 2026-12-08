@@ -678,6 +678,9 @@
                     <div class="badge badge-red">
                         <span>[HOST] 192.168.1.247</span>
                     </div>
+                    <div class="badge">
+                        <span>[NAS] 192.168.1.212</span>
+                    </div>
                 </div>
             </div>
 
@@ -709,13 +712,13 @@
                         </div>
                         <div class="app-meta">
                             <h2>Jellyfin</h2>
-                            <span class="app-tag">// MEDIA_CORE</span>
+                            <span class="app-tag">// MEDIA_CORE &bull; NAS</span>
                         </div>
                     </div>
-                    <p class="app-desc">Free Software Media System. Direct streams movies, anime braindances, and audio transmissions.</p>
+                    <p class="app-desc">Free Software Media System hosted on NAS (192.168.1.212). Direct streams movies, anime braindances, and audio transmissions.</p>
                     <div class="card-actions">
                         <a href="/jellyfin/" class="btn btn-primary">CONNECT</a>
-                        <a href="http://192.168.1.247:8096" data-port="8096" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct Port 8096">:8096</a>
+                        <a href="http://192.168.1.212:8096" data-host="192.168.1.212" data-port="8096" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct NAS Port 8096 (192.168.1.212:8096)">NAS :8096</a>
                     </div>
                 </div>
 
@@ -863,21 +866,21 @@
         <section class="category-section" data-cat="downloads">
             <h2 class="category-title">DOWNLOAD CLIENT // VPN TUNNEL <span>// 04_SEC_TUNNEL</span></h2>
             <div class="services-grid">
-                <!-- qBittorrent via Gluetun -->
-                <div class="card" data-title="qbittorrent torrent gluetun vpn nordvpn client">
+                <!-- qBittorrent on NAS -->
+                <div class="card" data-title="qbittorrent torrent nas 192.168.1.212 client">
                     <div class="card-top">
                         <div class="app-icon icon-qbit">
                             <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
                         </div>
                         <div class="app-meta">
                             <h2>qBittorrent</h2>
-                            <span class="app-tag">// VPN_ENCRYPTED</span>
+                            <span class="app-tag">// NAS_TORRENTS &bull; 192.168.1.212</span>
                         </div>
                     </div>
-                    <p class="app-desc">High-speed BitTorrent engine with 100% network traffic contained within Gluetun NordVPN tunnel.</p>
+                    <p class="app-desc">High-speed BitTorrent engine hosted on the NAS (192.168.1.212) sharing unified /data/torrents storage.</p>
                     <div class="card-actions">
                         <a href="/qbit/" class="btn btn-primary">CONNECT</a>
-                        <a href="http://192.168.1.247:8080" data-port="8080" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct Port 8080">:8080</a>
+                        <a href="http://192.168.1.212:8080" data-host="192.168.1.212" data-port="8080" target="_blank" rel="noopener" class="btn btn-secondary" title="Direct NAS Port 8080 (192.168.1.212:8080)">NAS :8080</a>
                     </div>
                 </div>
             </div>
@@ -902,6 +905,10 @@
                 <div class="info-stat">
                     <span>HOST_LAN_INTERFACE</span>
                     <code>http://192.168.1.247:80</code>
+                </div>
+                <div class="info-stat">
+                    <span>NAS_MEDIA_NODE</span>
+                    <code>192.168.1.212 (Jellyfin :8096 &bull; qBit :8080)</code>
                 </div>
                 <div class="info-stat">
                     <span>ACTIVE_NETWORKS</span>
@@ -955,13 +962,14 @@
             });
         }
 
-        // Dynamically point secondary port buttons to the current host (Tailscale domain or LAN IP)
+        // Dynamically point secondary port buttons to data-host (if set) or the current host
         document.addEventListener('DOMContentLoaded', () => {
             const currentHost = window.location.hostname;
             document.querySelectorAll('a[data-port]').forEach(el => {
                 const port = el.getAttribute('data-port');
-                el.href = `http://${currentHost}:${port}`;
-                el.title = `Direct Port ${port} (${currentHost}:${port})`;
+                const targetHost = el.getAttribute('data-host') || currentHost;
+                el.href = `http://${targetHost}:${port}`;
+                el.title = `Direct Port ${port} (${targetHost}:${port})`;
             });
         });
     </script>
