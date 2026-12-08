@@ -81,7 +81,10 @@
 		path /css/* /scripts/* /images/* /api/*
 	}
 	handle @qbit_ref {
-		reverse_proxy gluetun:8080 {
+		reverse_proxy {$NAS_IP:192.168.1.212}:8080 {
+			header_up Host {$NAS_IP:192.168.1.212}:8080
+			header_up Origin http://{$NAS_IP:192.168.1.212}:8080
+			header_up Referer http://{$NAS_IP:192.168.1.212}:8080/
 			header_down Location "^(https?://[^/]+)?/(.*)" "/qbit/$2"
 		}
 	}
@@ -90,7 +93,7 @@
 	# Primary Subpath Entry Handlers (with Location rewriting)
 	# ----------------------------------------------------
 	handle_path /jellyfin* {
-		reverse_proxy jellyfin:8096 {
+		reverse_proxy {$NAS_IP:192.168.1.212}:8096 {
 			header_down Location "^(https?://[^/]+)?/(.*)" "/jellyfin/$2"
 		}
 	}
@@ -138,13 +141,19 @@
 	}
 
 	handle_path /qbit* {
-		reverse_proxy gluetun:8080 {
+		reverse_proxy {$NAS_IP:192.168.1.212}:8080 {
+			header_up Host {$NAS_IP:192.168.1.212}:8080
+			header_up Origin http://{$NAS_IP:192.168.1.212}:8080
+			header_up Referer http://{$NAS_IP:192.168.1.212}:8080/
 			header_down Location "^(https?://[^/]+)?/(.*)" "/qbit/$2"
 		}
 	}
 
 	handle_path /qbittorrent* {
-		reverse_proxy gluetun:8080 {
+		reverse_proxy {$NAS_IP:192.168.1.212}:8080 {
+			header_up Host {$NAS_IP:192.168.1.212}:8080
+			header_up Origin http://{$NAS_IP:192.168.1.212}:8080
+			header_up Referer http://{$NAS_IP:192.168.1.212}:8080/
 			header_down Location "^(https?://[^/]+)?/(.*)" "/qbittorrent/$2"
 		}
 	}

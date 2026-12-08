@@ -11,6 +11,7 @@ services:
       - "443:443/udp" # HTTP/3 QUIC support
     environment:
       - TAILSCALE_DOMAIN=${TAILSCALE_DOMAIN:-netocp-macbookpro11-4.tail5e7831.ts.net}
+      - NAS_IP=${NAS_IP:-192.168.1.212}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./site:/usr/share/caddy:ro             # Static landing page & dashboard

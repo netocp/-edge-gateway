@@ -28,15 +28,19 @@ flowchart TD
         end
 
         subgraph MediaServer["Media Stack (~/git/media-server)"]
-            Jellyfin["Jellyfin :8096"]
             Radarr["Radarr :7878"]
             Sonarr["Sonarr :8989"]
             SonarrAnime["Sonarr (Anime) :8989"]
             Prowlarr["Prowlarr :9696"]
             Bazarr["Bazarr :6767"]
             BazarrAnime["Bazarr (Anime) :6767"]
-            Gluetun["Gluetun VPN Gateway\n(qBittorrent :8080)"]
+            Gluetun["Gluetun VPN Gateway\n(Dispatcharr / Uchiyomi)"]
         end
+    end
+
+    subgraph NAS["NAS (192.168.1.212)"]
+        NAS_Jellyfin["Jellyfin :8096"]
+        NAS_QBit["qBittorrent :8080"]
     end
 
     TClient -->|MagicDNS HTTPS:443| Caddy
@@ -45,7 +49,8 @@ flowchart TD
     Caddy -->|Serve Dashboard| Dashboard
 
     Caddy -->|Reverse Proxy| MediaNet
-    MediaNet --> Jellyfin
+    Caddy -->|Reverse Proxy LAN| NAS_Jellyfin
+    Caddy -->|Reverse Proxy LAN| NAS_QBit
     MediaNet --> Radarr
     MediaNet --> Sonarr
     MediaNet --> SonarrAnime
@@ -75,6 +80,7 @@ The `.env` file contains your Tailscale node domain and host LAN IP:
 # In ~/git/edge-gateway/.env
 TAILSCALE_DOMAIN=netocp-macbookpro11-4.tail5e7831.ts.net
 HOST_IP=192.168.1.247
+NAS_IP=192.168.1.212
 ```
 
 ### 3. Start Edge Gateway
@@ -110,14 +116,14 @@ Caddy natively communicates with the local Tailscale daemon socket mounted at `/
 | Service | Category | Caddy Ingress Subpath | Container Target | Direct Host Fallback |
 | :--- | :--- | :--- | :--- | :--- |
 | **Landing Portal** | Dashboard | `/` | Local static site (`/usr/share/caddy`) | `http://192.168.1.247:80` |
-| **Jellyfin** | Streaming | `/jellyfin/` | `jellyfin:8096` | `http://192.168.1.247:8096` |
+| **Jellyfin** | Streaming | `/jellyfin/` | `192.168.1.212:8096` (NAS) | `http://192.168.1.212:8096` |
 | **Sonarr** | TV Automation | `/sonarr/` | `sonarr:8989` | `http://192.168.1.247:8989` |
 | **Sonarr (Anime)** | Anime Automation | `/anime/`, `/sonarr-anime/` | `sonarr-anime:8989` | `http://192.168.1.247:8990` |
 | **Radarr** | Movie Automation | `/radarr/` | `radarr:7878` | `http://192.168.1.247:7878` |
 | **Prowlarr** | Indexers | `/prowlarr/` | `prowlarr:9696` | `http://192.168.1.247:9696` |
 | **Bazarr** | Subtitles | `/bazarr/` | `bazarr:6767` | `http://192.168.1.247:6767` |
 | **Bazarr (Anime)**| Anime Subtitles | `/bazarr-anime/` | `bazarr-anime:6767` | `http://192.168.1.247:6768` |
-| **qBittorrent** | Torrents (VPN) | `/qbit/`, `/qbittorrent/` | `gluetun:8080` | `http://192.168.1.247:8080` |
+| **qBittorrent** | Torrents (NAS) | `/qbit/`, `/qbittorrent/` | `192.168.1.212:8080` (NAS) | `http://192.168.1.212:8080` |
 
 ---
 
