@@ -12,6 +12,13 @@ services:
       - NAS_IP=${NAS_IP:-192.168.1.212}
       - TAILSCALE_DOMAIN=${TAILSCALE_DOMAIN:-netocp-macbookpro11-4.tail5e7831.ts.net}
       - TAILSCALE_SOCKET=/var/run/tailscale/tailscaled.sock
+      - JELLYFIN_URL=${JELLYFIN_URL:-http://${NAS_IP:-192.168.1.212}:8096}
+      - JELLYFIN_API_KEY=${JELLYFIN_API_KEY:-}
+      - JELLYFIN_USER_ID=${JELLYFIN_USER_ID:-}
+      - QBIT_URL=${QBIT_URL:-http://${NAS_IP:-192.168.1.212}:8080}
+      - QBIT_USER=${QBIT_USER:-}
+      - QBIT_PASS=${QBIT_PASS:-}
+      - QBIT_GLUETUN_URL=${QBIT_GLUETUN_URL:-}
     volumes:
       - /var/run/tailscale/tailscaled.sock:/var/run/tailscale/tailscaled.sock:ro
     networks:

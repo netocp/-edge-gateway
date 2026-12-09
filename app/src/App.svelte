@@ -1,9 +1,17 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import FloatingMenu from './lib/components/FloatingMenu.svelte';
+  import JellyfinDeck from './lib/components/JellyfinDeck.svelte';
   import PortalsTab from './lib/components/PortalsTab.svelte';
+  import QbitPipeline from './lib/components/QbitPipeline.svelte';
   import TailnetTab from './lib/components/TailnetTab.svelte';
-  import type { CommandViewId, PortalConfig, TailnetResponse } from './lib/types';
+  import type {
+    CommandViewId,
+    JellyfinStateResponse,
+    PortalConfig,
+    QbitStateResponse,
+    TailnetResponse
+  } from './lib/types';
 
   let activeView = $state<CommandViewId>('portals');
   let config = $state<PortalConfig>({
@@ -16,24 +24,37 @@
   let tailnetLoading = $state(false);
   let tailnetError = $state<string | null>(null);
   let autoRefresh = $state(true);
+
+  let jellyfinState = $state<JellyfinStateResponse | null>(null);
+  let jellyfinLoading = $state(false);
+  let qbitState = $state<QbitStateResponse | null>(null);
+  let qbitLoading = $state(false);
+
   let toastMessage = $state<string | null>(null);
   let toastTimer: ReturnType<typeof setTimeout> | null = null;
 
   function readHashView(): CommandViewId {
     if (typeof window === 'undefined') return 'portals';
-    return window.location.hash === '#tailnet' ? 'tailnet' : 'portals';
+    if (window.location.hash === '#tailnet') return 'tailnet';
+    if (window.location.hash === '#jellyfin' || window.location.hash === '#deck') return 'jellyfin';
+    if (window.location.hash === '#qbit') return 'qbit';
+    return 'portals';
   }
 
   function selectView(view: CommandViewId) {
     activeView = view;
     if (typeof window !== 'undefined') {
-      const targetHash = view === 'tailnet' ? '#tailnet' : '#portals';
+      const targetHash = `#${view}`;
       if (window.location.hash !== targetHash) {
         history.pushState(null, '', targetHash);
       }
     }
     if (view === 'tailnet' && !tailnetData && !tailnetLoading) {
       void fetchTailnet();
+    } else if (view === 'jellyfin' && !jellyfinState && !jellyfinLoading) {
+      void fetchJellyfin();
+    } else if (view === 'qbit' && !qbitState && !qbitLoading) {
+      void fetchQbit();
     }
   }
 
@@ -75,27 +96,75 @@
     }
   }
 
+  async function fetchJellyfin() {
+    if (jellyfinLoading) return;
+    jellyfinLoading = true;
+    try {
+      const res = await fetch('/_cc/api/jellyfin/state', { cache: 'no-store' });
+      if (res.ok) {
+        jellyfinState = (await res.json()) as JellyfinStateResponse;
+      }
+    } catch {
+      // Retain prior snapshot if transient network glitch
+    } finally {
+      jellyfinLoading = false;
+    }
+  }
+
+  async function fetchQbit() {
+    if (qbitLoading) return;
+    qbitLoading = true;
+    try {
+      const res = await fetch('/_cc/api/qbit/state', { cache: 'no-store' });
+      if (res.ok) {
+        qbitState = (await res.json()) as QbitStateResponse;
+      }
+    } catch {
+      // Retain prior snapshot if transient network glitch
+    } finally {
+      qbitLoading = false;
+    }
+  }
+
   onMount(() => {
     activeView = readHashView();
     void fetchConfig();
     void fetchTailnet();
+    if (activeView === 'jellyfin') void fetchJellyfin();
+    if (activeView === 'qbit') void fetchQbit();
 
     const handleHashChange = () => {
       activeView = readHashView();
+      if (activeView === 'jellyfin' && !jellyfinState) void fetchJellyfin();
+      if (activeView === 'qbit' && !qbitState) void fetchQbit();
     };
     window.addEventListener('hashchange', handleHashChange);
 
-    const interval = setInterval(() => {
+    const tailnetInterval = setInterval(() => {
       if (activeView === 'tailnet' && autoRefresh && !document.hidden) {
         void fetchTailnet();
       }
     }, 20000);
 
+    const mediaInterval = setInterval(() => {
+      if (document.hidden) return;
+      if (activeView === 'jellyfin') void fetchJellyfin();
+      else if (activeView === 'qbit') void fetchQbit();
+    }, 2500);
+
     return () => {
       window.removeEventListener('hashchange', handleHashChange);
-      clearInterval(interval);
+      clearInterval(tailnetInterval);
+      clearInterval(mediaInterval);
     };
   });
+
+  const viewSubtitles: Record<CommandViewId, string> = {
+    portals: 'INGRESS PORTALS',
+    tailnet: 'TAILNET MESH',
+    jellyfin: 'JELLYFIN REMOTE & CAST',
+    qbit: 'QBITTORRENT PIPELINE'
+  };
 </script>
 
 <div class="container">
@@ -110,7 +179,7 @@
           </div>
           <div class="brand">
             <h1>EDGE <span>//</span> GATEWAY</h1>
-            <p>NIGHT CITY COMMAND CENTER &bull; {activeView === 'portals' ? 'INGRESS PORTALS' : 'TAILNET MESH'}</p>
+            <p>NIGHT CITY COMMAND CENTER &bull; {viewSubtitles[activeView]}</p>
           </div>
         </div>
 
@@ -151,7 +220,7 @@
   <main>
     {#if activeView === 'portals'}
       <PortalsTab {config} tailnet={tailnetData} />
-    {:else}
+    {:else if activeView === 'tailnet'}
       <TailnetTab
         data={tailnetData}
         loading={tailnetLoading}
@@ -160,6 +229,20 @@
         onRefresh={() => void fetchTailnet()}
         onToggleAutoRefresh={() => (autoRefresh = !autoRefresh)}
         onCopyToast={showToast}
+      />
+    {:else if activeView === 'jellyfin'}
+      <JellyfinDeck
+        stateData={jellyfinState}
+        loading={jellyfinLoading}
+        onRefresh={fetchJellyfin}
+        onToast={showToast}
+      />
+    {:else}
+      <QbitPipeline
+        stateData={qbitState}
+        loading={qbitLoading}
+        onRefresh={fetchQbit}
+        onToast={showToast}
       />
     {/if}
   </main>

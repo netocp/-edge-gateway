@@ -36,10 +36,30 @@
       code: '02',
       title: 'TAILNET',
       subtitle: 'Tailscale Devices, IPs & MagicDNS'
+    },
+    {
+      id: 'jellyfin',
+      code: '03',
+      title: 'JELLYFIN',
+      subtitle: 'Network Casting & Remote Deck'
+    },
+    {
+      id: 'qbit',
+      code: '04',
+      title: 'QBITTORRENT',
+      subtitle: 'Download Pipeline & VPN Guardrails'
     }
   ];
 
-  let activeLabel = $derived(activeView === 'portals' ? 'PORTALS' : 'TAILNET');
+  let activeLabel = $derived(
+    activeView === 'portals'
+      ? 'PORTALS'
+      : activeView === 'tailnet'
+        ? 'TAILNET'
+        : activeView === 'jellyfin'
+          ? 'JELLYFIN'
+          : 'QBITTORRENT'
+  );
 
   function toggleMenu() {
     open = !open;
@@ -122,6 +142,10 @@
                 <span class="pill-count">{tailnetOnlineCount}/{tailnetTotalCount}</span>
               {:else if item.id === 'portals'}
                 <span class="pill-count">9 NODES</span>
+              {:else if item.id === 'jellyfin'}
+                <span class="pill-count">CAST</span>
+              {:else if item.id === 'qbit'}
+                <span class="pill-count">VPN/DL</span>
               {:else}
                 <span class="pill-count">MESH</span>
               {/if}

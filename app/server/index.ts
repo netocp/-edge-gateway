@@ -1,5 +1,20 @@
 import { existsSync } from 'node:fs';
 import { join, normalize, resolve } from 'node:path';
+import {
+  JellyfinError,
+  castJellyfinItem,
+  getJellyfinState,
+  proxyJellyfinImage,
+  sendJellyfinCommand,
+  sendJellyfinTransport
+} from './jellyfin';
+import {
+  QbitError,
+  addQbitTorrent,
+  controlQbitTorrent,
+  getQbitState,
+  toggleQbitThrottle
+} from './qbittorrent';
 import { fetchTailscaleStatus, TailscaleError } from './tailscale';
 
 const PORT = Number(process.env.PORT ?? 3000);
@@ -26,7 +41,7 @@ function getMimeType(filePath: string): string {
 }
 
 function getCacheControl(urlPath: string): string {
-  if (urlPath.startsWith('/assets/')) {
+  if (urlPath.startsWith('/_cc_assets/') || urlPath.startsWith('/assets/')) {
     return 'public, max-age=31536000, immutable';
   }
   if (urlPath === '/sw.js' || urlPath === '/manifest.webmanifest' || urlPath === '/') {
@@ -58,7 +73,6 @@ async function serveStatic(pathname: string): Promise<Response> {
     }
   }
 
-  // SPA fallback only for non-API, non-asset navigation routes
   if (!pathname.startsWith('/_cc/api/')) {
     const indexPath = join(DIST_DIR, 'index.html');
     const indexFile = Bun.file(indexPath);
@@ -75,11 +89,40 @@ async function serveStatic(pathname: string): Promise<Response> {
   return Response.json({ error: 'Not found' }, { status: 404 });
 }
 
+function errorResponse(err: unknown): Response {
+  if (err instanceof TailscaleError) {
+    return Response.json(
+      { error: err.message, code: err.code, socketPath: TAILSCALE_SOCKET },
+      { status: err.statusCode, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+  if (err instanceof JellyfinError || err instanceof QbitError) {
+    return Response.json(
+      { error: err.message },
+      { status: err.statusCode, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+  const message = err instanceof Error ? err.message : 'Unknown error';
+  return Response.json(
+    { error: message },
+    { status: 500, headers: { 'Cache-Control': 'no-store' } }
+  );
+}
+
+async function parseJsonBody<T>(req: Request): Promise<T> {
+  try {
+    return (await req.json()) as T;
+  } catch {
+    throw new QbitError('Invalid JSON request body', 400);
+  }
+}
+
 export async function handleRequest(req: Request): Promise<Response> {
   const url = new URL(req.url);
   const { pathname } = url;
+  const method = req.method.toUpperCase();
 
-  if (pathname === '/_cc/api/health') {
+  if (pathname === '/_cc/api/health' && method === 'GET') {
     return Response.json({
       ok: true,
       uptimeSec: Math.floor((Date.now() - START_TIME) / 1000),
@@ -88,7 +131,7 @@ export async function handleRequest(req: Request): Promise<Response> {
     });
   }
 
-  if (pathname === '/_cc/api/config') {
+  if (pathname === '/_cc/api/config' && method === 'GET') {
     return Response.json({
       hostIp: process.env.HOST_IP || '192.168.1.247',
       nasIp: process.env.NAS_IP || '192.168.1.212',
@@ -96,24 +139,140 @@ export async function handleRequest(req: Request): Promise<Response> {
     });
   }
 
-  if (pathname === '/_cc/api/tailscale/devices') {
+  if (pathname === '/_cc/api/tailscale/devices' && method === 'GET') {
     try {
       const data = await fetchTailscaleStatus({ socketPath: TAILSCALE_SOCKET });
-      return Response.json(data, {
-        headers: { 'Cache-Control': 'no-store' }
-      });
+      return Response.json(data, { headers: { 'Cache-Control': 'no-store' } });
     } catch (err) {
-      if (err instanceof TailscaleError) {
+      return errorResponse(err);
+    }
+  }
+
+  // --- Jellyfin BFF Endpoints ---
+  if (pathname === '/_cc/api/jellyfin/state' && method === 'GET') {
+    const state = await getJellyfinState();
+    return Response.json(state, { headers: { 'Cache-Control': 'no-store' } });
+  }
+
+  const imageMatch = pathname.match(/^\/_cc\/api\/jellyfin\/image\/([^/]+)\/(Primary|Backdrop)$/);
+  if (imageMatch && method === 'GET') {
+    try {
+      const itemId = decodeURIComponent(imageMatch[1]);
+      const imageType = imageMatch[2] as 'Primary' | 'Backdrop';
+      return await proxyJellyfinImage(itemId, imageType);
+    } catch (err) {
+      return errorResponse(err);
+    }
+  }
+
+  const transportMatch = pathname.match(/^\/_cc\/api\/jellyfin\/sessions\/([^/]+)\/transport$/);
+  if (transportMatch && method === 'POST') {
+    try {
+      const sessionId = decodeURIComponent(transportMatch[1]);
+      const body = await parseJsonBody<{
+        action?: 'playPause' | 'stop' | 'seek' | 'previous' | 'next';
+        seekPositionTicks?: number;
+      }>(req);
+      if (!body.action || !['playPause', 'stop', 'seek', 'previous', 'next'].includes(body.action)) {
+        return Response.json({ error: 'Invalid transport action' }, { status: 400 });
+      }
+      await sendJellyfinTransport(sessionId, body.action, body.seekPositionTicks);
+      return Response.json({ ok: true });
+    } catch (err) {
+      return errorResponse(err);
+    }
+  }
+
+  const cmdMatch = pathname.match(/^\/_cc\/api\/jellyfin\/sessions\/([^/]+)\/command$/);
+  if (cmdMatch && method === 'POST') {
+    try {
+      const sessionId = decodeURIComponent(cmdMatch[1]);
+      const body = await parseJsonBody<{
+        name?: 'SetVolume' | 'ToggleMute' | 'SetAudioStreamIndex' | 'SetSubtitleStreamIndex';
+        args?: Record<string, string | number>;
+      }>(req);
+      if (
+        !body.name ||
+        !['SetVolume', 'ToggleMute', 'SetAudioStreamIndex', 'SetSubtitleStreamIndex'].includes(
+          body.name
+        )
+      ) {
+        return Response.json({ error: 'Invalid session command' }, { status: 400 });
+      }
+      await sendJellyfinCommand(sessionId, body.name, body.args ?? {});
+      return Response.json({ ok: true });
+    } catch (err) {
+      return errorResponse(err);
+    }
+  }
+
+  const castMatch = pathname.match(/^\/_cc\/api\/jellyfin\/sessions\/([^/]+)\/cast$/);
+  if (castMatch && method === 'POST') {
+    try {
+      const sessionId = decodeURIComponent(castMatch[1]);
+      const body = await parseJsonBody<{ itemId?: string; startPositionTicks?: number }>(req);
+      if (!body.itemId) {
+        return Response.json({ error: 'itemId is required' }, { status: 400 });
+      }
+      await castJellyfinItem(sessionId, body.itemId, body.startPositionTicks ?? 0);
+      return Response.json({ ok: true });
+    } catch (err) {
+      return errorResponse(err);
+    }
+  }
+
+  // --- qBittorrent BFF Endpoints ---
+  if (pathname === '/_cc/api/qbit/state' && method === 'GET') {
+    const state = await getQbitState();
+    return Response.json(state, { headers: { 'Cache-Control': 'no-store' } });
+  }
+
+  if (pathname === '/_cc/api/qbit/throttle' && method === 'POST') {
+    try {
+      await toggleQbitThrottle();
+      return Response.json({ ok: true });
+    } catch (err) {
+      return errorResponse(err);
+    }
+  }
+
+  if (pathname === '/_cc/api/qbit/torrents/action' && method === 'POST') {
+    try {
+      const body = await parseJsonBody<{ hash?: string; action?: 'pause' | 'resume' }>(req);
+      if (!body.hash || (body.action !== 'pause' && body.action !== 'resume')) {
+        return Response.json({ error: 'hash and pause/resume action are required' }, { status: 400 });
+      }
+      await controlQbitTorrent(body.hash, body.action);
+      return Response.json({ ok: true });
+    } catch (err) {
+      return errorResponse(err);
+    }
+  }
+
+  if (pathname === '/_cc/api/qbit/torrents/add' && method === 'POST') {
+    try {
+      const formData = await req.formData();
+      const urls = formData.get('urls');
+      const category = formData.get('category');
+      const file = formData.get('file');
+      const torrentFile = file instanceof File && file.size > 0 ? file : null;
+      const urlText = typeof urls === 'string' ? urls.trim() : '';
+
+      if (!urlText && !torrentFile) {
         return Response.json(
-          { error: err.message, code: err.code, socketPath: TAILSCALE_SOCKET },
-          { status: err.statusCode, headers: { 'Cache-Control': 'no-store' } }
+          { error: 'Provide a magnet link or .torrent file' },
+          { status: 400 }
         );
       }
-      const message = err instanceof Error ? err.message : 'Unknown error';
-      return Response.json(
-        { error: message, code: 'INTERNAL_ERROR' },
-        { status: 500, headers: { 'Cache-Control': 'no-store' } }
-      );
+
+      await addQbitTorrent({
+        urls: urlText,
+        category: typeof category === 'string' ? category : undefined,
+        file: torrentFile
+      });
+      return Response.json({ ok: true });
+    } catch (err) {
+      return errorResponse(err);
     }
   }
 

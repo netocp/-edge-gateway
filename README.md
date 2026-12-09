@@ -82,6 +82,13 @@ The `.env` file contains your Tailscale node domain and host LAN IP:
 TAILSCALE_DOMAIN=netocp-macbookpro11-4.tail5e7831.ts.net
 HOST_IP=192.168.1.247
 NAS_IP=192.168.1.212
+
+# Media Deck integrations (optional URL overrides default to NAS_IP ports 8096/8080)
+JELLYFIN_API_KEY=<your-jellyfin-api-key>
+JELLYFIN_USER_ID=netocp
+QBIT_USER=<your-qbit-username>
+QBIT_PASS=<your-qbit-password>
+# QBIT_GLUETUN_URL=http://192.168.1.212:8000
 ```
 
 ### 3. Start Edge Gateway
