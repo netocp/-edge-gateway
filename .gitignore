@@ -4,3 +4,7 @@ caddy_config/
 
 # Local environment secrets
 .env
+
+# Command Center build artifacts & dependencies
+app/node_modules/
+app/dist/

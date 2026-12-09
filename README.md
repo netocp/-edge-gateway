@@ -1,6 +1,6 @@
 # Edge Gateway (Caddy Ingress & Landing Portal)
 
-A decoupled, high-resilience reverse proxy and static dashboard layer for the host's application stack, running **Caddy v2** with native **Tailscale MagicDNS SSL** integration.
+A decoupled, high-resilience reverse proxy and **tablet-first Cyberpunk Command Center PWA** (Svelte 5 + Bun) for the host's application stack, running **Caddy v2** with native **Tailscale MagicDNS SSL** integration.
 
 ---
 
@@ -18,7 +18,7 @@ flowchart TD
     subgraph Host["Host Machine (netocp-macbookpro11-4)"]
         subgraph Gateway["Edge Gateway Stack (~/git/edge-gateway)"]
             Caddy["Caddy Reverse Proxy\n(Ports 80, 443, 443/udp)"]
-            Dashboard["Static Landing Portal\n(/usr/share/caddy)"]
+            Dashboard["Command Center PWA\n(Svelte 5 + Bun :3000)"]
             TS_Sock["Tailscale Socket\n(/var/run/tailscale/tailscaled.sock)"]
         end
 
@@ -46,7 +46,8 @@ flowchart TD
     TClient -->|MagicDNS HTTPS:443| Caddy
     LClient -->|HTTP:80| Caddy
     Caddy -.->|Fetch Let's Encrypt Certs| TS_Sock
-    Caddy -->|Serve Dashboard| Dashboard
+    Caddy -->|Serve Command Center| Dashboard
+    Dashboard -.->|Read Devices / IPs| TS_Sock
 
     Caddy -->|Reverse Proxy| MediaNet
     Caddy -->|Reverse Proxy LAN| NAS_Jellyfin
@@ -115,7 +116,7 @@ Caddy natively communicates with the local Tailscale daemon socket mounted at `/
 
 | Service | Category | Caddy Ingress Subpath | Container Target | Direct Host Fallback |
 | :--- | :--- | :--- | :--- | :--- |
-| **Landing Portal** | Dashboard | `/` | Local static site (`/usr/share/caddy`) | `http://192.168.1.247:80` |
+| **Command Center PWA** | Dashboard & Tailnet | `/` & `/_cc/api/*` | `command-center:3000` (Svelte + Bun) | `http://192.168.1.247:80` |
 | **Jellyfin** | Streaming | `/jellyfin/` | `192.168.1.212:8096` (NAS) | `http://192.168.1.212:8096` |
 | **Sonarr** | TV Automation | `/sonarr/` | `sonarr:8989` | `http://192.168.1.247:8989` |
 | **Sonarr (Anime)** | Anime Automation | `/anime/`, `/sonarr-anime/` | `sonarr-anime:8989` | `http://192.168.1.247:8990` |
@@ -142,5 +143,18 @@ docker exec -w /etc/caddy caddy caddy validate
 
 ### View Live Access Logs
 ```bash
-docker compose logs -f caddy
+docker compose logs -f caddy command-center
+```
+
+---
+
+## 🧪 Testing with a Real Tailscale Container
+
+Set `TS_AUTHKEY` in `/home/netocp/git/edge-gateway/.env` and launch the isolated test override:
+
+```bash
+cd /home/netocp/git/edge-gateway
+docker compose -f docker-compose.yml -f docker-compose.test.yml up -d --build tailscale-test command-center
+curl -s http://127.0.0.1:3000/_cc/api/tailscale/devices
+docker compose -f docker-compose.yml -f docker-compose.test.yml down -v
 ```

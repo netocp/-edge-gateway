@@ -158,10 +158,9 @@
 		}
 	}
 
-	# Default fallback: Static Landing Dashboard
+	# Default fallback: Tablet-First Command Center (Svelte + Bun)
 	handle {
-		root * /usr/share/caddy
-		file_server
+		reverse_proxy command-center:3000
 	}
 }
 

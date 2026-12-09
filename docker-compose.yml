@@ -1,6 +1,22 @@
 name: edge-gateway
 
 services:
+  command-center:
+    build:
+      context: ./app
+    container_name: command-center
+    restart: unless-stopped
+    environment:
+      - PORT=3000
+      - HOST_IP=${HOST_IP:-192.168.1.247}
+      - NAS_IP=${NAS_IP:-192.168.1.212}
+      - TAILSCALE_DOMAIN=${TAILSCALE_DOMAIN:-netocp-macbookpro11-4.tail5e7831.ts.net}
+      - TAILSCALE_SOCKET=/var/run/tailscale/tailscaled.sock
+    volumes:
+      - /var/run/tailscale/tailscaled.sock:/var/run/tailscale/tailscaled.sock:ro
+    networks:
+      - proxy-net
+
   caddy:
     image: caddy:latest
     container_name: caddy
@@ -14,7 +30,6 @@ services:
       - NAS_IP=${NAS_IP:-192.168.1.212}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./site:/usr/share/caddy:ro             # Static landing page & dashboard
       - ./caddy_data:/data                     # Tailscale / ACME certificates storage
       - ./caddy_config:/config                 # Caddy runtime configuration storage
       - /var/run/tailscale/tailscaled.sock:/var/run/tailscale/tailscaled.sock:ro
